@@ -1,0 +1,70 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: Download u2net model to bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path u2net_models | Out-Null
+          $url = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx"
+          $dest = "u2net_models/u2net.onnx"
+          if (-not (Test-Path $dest)) {
+            Write-Host "Đang tải u2net.onnx (~176 MB)..."
+            Invoke-WebRequest -Uri $url -OutFile $dest
+          }
+          $size = (Get-Item $dest).Length / 1MB
+          Write-Host ("Đã có model: {0:N1} MB" -f $size)
+
+      - name: Build EXE
+        run: pyinstaller build.spec --clean --noconfirm
+
+      - name: Verify EXE
+        shell: pwsh
+        run: |
+          if (!(Test-Path dist/ImageToLineArt.exe)) {
+            Write-Error "EXE không được tạo!"
+            exit 1
+          }
+          $size = (Get-Item dist/ImageToLineArt.exe).Length / 1MB
+          Write-Host ("EXE size: {0:N1} MB" -f $size)
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImageToLineArt-Windows
+          path: dist/ImageToLineArt.exe
+          retention-days: 30
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/ImageToLineArt.exe
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
