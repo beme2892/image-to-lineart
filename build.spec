@@ -1,11 +1,9 @@
-# build.spec — Đóng gói EXE kèm model u2net và package src
+# build.spec — Đóng gói EXE kèm model u2net
 import os
-import sys
-from PyInstaller.utils.hooks import collect_all, collect_submodules
+from PyInstaller.utils.hooks import collect_all
 
 block_cipher = None
 
-# 1. Thu thập các thư viện nặng
 datas, binaries, hiddenimports = [], [], []
 for pkg in ['rembg', 'onnxruntime', 'pymupdf', 'fitz', 'ezdxf', 'cv2', 'PIL']:
     try:
@@ -14,44 +12,27 @@ for pkg in ['rembg', 'onnxruntime', 'pymupdf', 'fitz', 'ezdxf', 'cv2', 'PIL']:
         binaries += b
         hiddenimports += h
     except Exception as e:
-        print(f"Warn collect {pkg}: {e}")
+        print(f"Warn {pkg}: {e}")
 
-# 2. Đảm bảo toàn bộ module trong src/ được đóng gói
-#    collect_submodules('src') sẽ tự động tìm tất cả file .py trong src/
-try:
-    src_modules = collect_submodules('src')
-    hiddenimports += src_modules
-    print(f"[build.spec] Đã thêm {len(src_modules)} module src: {src_modules}")
-except Exception as e:
-    print(f"[build.spec] Lỗi collect_submodules('src'): {e}")
-    # Dự phòng: liệt kê thủ công
-    hiddenimports += [
-        'src', 'src.auto_install', 'src.app', 'src.pdf_loader',
-        'src.background_remover', 'src.line_extractor', 'src.dxf_exporter',
-    ]
+# Đảm bảo tất cả module gốc được đóng gói
+hiddenimports += [
+    'PIL._tkinter_finder',
+    'app',
+    'auto_install',
+    'pdf_loader',
+    'background_remover',
+    'line_extractor',
+    'dxf_exporter',
+]
 
-hiddenimports += ['PIL._tkinter_finder']
-
-# 3. Nhúng model u2net
 MODEL_SRC = os.path.abspath('u2net_models')
 if os.path.isdir(MODEL_SRC):
     datas.append((MODEL_SRC, 'u2net_models'))
     print(f"[build.spec] Nhúng model: {MODEL_SRC}")
-else:
-    print("[build.spec] CẢNH BÁO: không có u2net_models/ → EXE sẽ tải model khi chạy!")
-
-# 4. Đảm bảo thư mục src có trong datas (đề phòng)
-SRC_DIR = os.path.abspath('src')
-if os.path.isdir(SRC_DIR):
-    datas.append((SRC_DIR, 'src'))
-    print(f"[build.spec] Nhúng src: {SRC_DIR}")
 
 a = Analysis(
     ['main.py'],
-    pathex=[
-        os.path.abspath('.'),
-        os.path.abspath('src'),
-    ],
+    pathex=[os.path.abspath('.')],
     binaries=binaries,
     datas=datas,
     hiddenimports=hiddenimports,
