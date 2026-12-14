@@ -5,9 +5,7 @@ import ezdxf
 
 
 def lineart_to_dxf(line_image: np.ndarray, output_path: str, min_area: float = 5.0):
-    """
-    Chuyển ảnh nét (trắng/đen) thành file DXF.
-    """
+    """Chuyển ảnh nét thành file DXF."""
     if len(line_image.shape) == 3:
         gray = cv2.cvtColor(line_image, cv2.COLOR_BGR2GRAY)
     else:
