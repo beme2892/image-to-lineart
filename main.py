@@ -6,16 +6,20 @@ Image to Line Art - Entry point
 import sys
 import os
 
-ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
-if ROOT_DIR not in sys.path:
-    sys.path.insert(0, ROOT_DIR)
-
-# Trỏ U2NET_HOME vào thư mục model nhúng trong EXE (chạy offline)
+# Khi chạy EXE, thêm thư mục tạm _MEIPASS vào sys.path để tìm src
 if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
-    bundled = os.path.join(sys._MEIPASS, 'u2net_models')
+    base_path = sys._MEIPASS
+    if base_path not in sys.path:
+        sys.path.insert(0, base_path)
+    # Trỏ U2NET_HOME vào model nhúng
+    bundled = os.path.join(base_path, 'u2net_models')
     if os.path.isdir(bundled):
         os.environ['U2NET_HOME'] = bundled
-        print(f"[main] U2NET_HOME = {bundled}")
+else:
+    # Chạy source
+    ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+    if ROOT_DIR not in sys.path:
+        sys.path.insert(0, ROOT_DIR)
 
 # Tự động cài dependencies TRƯỚC khi import thư viện nặng
 from src.auto_install import ensure_dependencies_smart
