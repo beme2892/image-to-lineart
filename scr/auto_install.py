@@ -72,19 +72,15 @@ def _show_error_dialog(title: str, msg: str):
 
 
 def ensure_dependencies_smart():
+    # Khi chạy EXE, tất cả thư viện đã được đóng gói, không cần check pip
+    if is_running_as_exe():
+        return
     ok, failed = check_and_install_all()
     if ok:
         return
-    if is_running_as_exe():
-        _show_error_dialog(
-            "Thiếu thư viện",
-            f"File EXE thiếu: {', '.join(failed)}\n"
-            f"Vui lòng tải lại bản mới nhất từ GitHub Releases."
-        )
-    else:
-        _show_error_dialog(
-            "Không thể cài thư viện",
-            f"Thất bại: {', '.join(failed)}\n\n"
-            f"Chạy tay:\npip install {' '.join(failed)}"
-        )
+    _show_error_dialog(
+        "Không thể cài thư viện",
+        f"Thất bại: {', '.join(failed)}\n\n"
+        f"Chạy tay:\npip install {' '.join(failed)}"
+    )
     sys.exit(1)
