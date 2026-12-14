@@ -14,7 +14,7 @@ def pdf_to_image(pdf_path: str, page_index: int = 0, dpi: int = 200) -> np.ndarr
         arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)
         if pix.n == 4:
             arr = arr[:, :, :3]
-        return arr[:, :, ::-1].copy()  # RGB → BGR
+        return arr[:, :, ::-1].copy()
     finally:
         doc.close()
 
