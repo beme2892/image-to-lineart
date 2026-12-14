@@ -1,4 +1,4 @@
-# build.spec — Đóng gói EXE kèm model u2net
+# build.spec — Đóng gói EXE kèm model u2net (cấu trúc phẳng, không có src/)
 import os
 from PyInstaller.utils.hooks import collect_all
 
@@ -14,7 +14,6 @@ for pkg in ['rembg', 'onnxruntime', 'pymupdf', 'fitz', 'ezdxf', 'cv2', 'PIL']:
     except Exception as e:
         print(f"Warn {pkg}: {e}")
 
-# Đảm bảo tất cả module gốc được đóng gói
 hiddenimports += [
     'PIL._tkinter_finder',
     'app',
