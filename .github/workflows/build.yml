@@ -27,21 +27,22 @@ jobs:
           pip install -r requirements.txt
           pip install pyinstaller
 
-      - name: Download u2net model to bundle
+      - name: Download u2net model
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path u2net_models | Out-Null
-          $url = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx"
           $dest = "u2net_models/u2net.onnx"
           if (-not (Test-Path $dest)) {
+            $url = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx"
             Write-Host "Đang tải u2net.onnx (~176 MB)..."
-            Invoke-WebRequest -Uri $url -OutFile $dest
+            Invoke-WebRequest -Uri $url -OutFile $dest -UseBasicParsing
           }
-          $size = (Get-Item $dest).Length / 1MB
-          Write-Host ("Đã có model: {0:N1} MB" -f $size)
+          $size = [math]::Round((Get-Item $dest).Length / 1MB, 1)
+          Write-Host "Đã có model: $size MB"
 
-      - name: Verify src package exists
-        run: python -c "import src; from src import app; print('src OK')"
+      - name: Verify Python modules
+        run: |
+          python -c "import app, auto_install, pdf_loader, background_remover, line_extractor, dxf_exporter; print('Modules OK')"
 
       - name: Build EXE
         run: pyinstaller build.spec --clean --noconfirm
@@ -53,8 +54,8 @@ jobs:
             Write-Error "EXE không được tạo!"
             exit 1
           }
-          $size = (Get-Item dist/ImageToLineArt.exe).Length / 1MB
-          Write-Host ("EXE size: {0:N1} MB" -f $size)
+          $size = [math]::Round((Get-Item dist/ImageToLineArt.exe).Length / 1MB, 1)
+          Write-Host "EXE size: $size MB"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
