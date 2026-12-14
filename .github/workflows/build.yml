@@ -40,6 +40,9 @@ jobs:
           $size = (Get-Item $dest).Length / 1MB
           Write-Host ("Đã có model: {0:N1} MB" -f $size)
 
+      - name: Verify src package exists
+        run: python -c "import src; from src import app; print('src OK')"
+
       - name: Build EXE
         run: pyinstaller build.spec --clean --noconfirm
 
