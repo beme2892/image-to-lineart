@@ -31,8 +31,8 @@ def check_rembg_model():
     path = get_rembg_model_path()
     if os.path.exists(path):
         size = os.path.getsize(path) / (1024 * 1024)
-        return (True, f"{REQUIRED_MODEL} ({size:.0f} MB) tại {path}")
-    return (False, f"{REQUIRED_MODEL} chưa có tại {path}")
+        return (True, f"{REQUIRED_MODEL} ({size:.0f} MB)")
+    return (False, f"{REQUIRED_MODEL} chưa có")
 
 
 def check_disk(min_gb=2.0):
